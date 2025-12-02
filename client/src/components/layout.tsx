@@ -137,7 +137,9 @@ export function Layout({ children }: LayoutProps) {
         <main className="flex-1 overflow-auto p-8">
           {children}
         </main>
-      <PWAInstallBanner />
+        
+        <PWAInstallBanner />
+      </div>
     </div>
   );
 }
