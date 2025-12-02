@@ -10,13 +10,14 @@ import { useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { HealthForm } from "@/components/forms/health-form";
 
 export default function HealthPage() {
   const { healthRecords, animals } = useStore();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const filteredRecords = healthRecords.filter(record => {
     const animal = animals.find(a => a.id === record.animal_id);
@@ -47,7 +48,7 @@ export default function HealthPage() {
             <h2 className="text-3xl font-heading font-bold tracking-tight mb-2">Saúde Animal</h2>
             <p className="text-muted-foreground">Histórico de vacinas, vermífugos e tratamentos.</p>
           </div>
-          <Dialog>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="shadow-lg shadow-primary/20 font-heading font-semibold">
                 <Plus className="w-4 h-4 mr-2" />
@@ -57,8 +58,11 @@ export default function HealthPage() {
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Novo Registro de Saúde</DialogTitle>
+                <DialogDescription>
+                  Adicione uma vacina, vermífugo ou tratamento.
+                </DialogDescription>
               </DialogHeader>
-              <HealthForm />
+              <HealthForm onSuccess={() => setIsDialogOpen(false)} />
             </DialogContent>
           </Dialog>
         </div>

@@ -6,12 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { WeightForm } from "@/components/forms/weight-form";
 import { HealthForm } from "@/components/forms/health-form";
+import { useState } from "react";
 
 export default function Dashboard() {
   const { animals, healthRecords } = useStore();
+  const [weightOpen, setWeightOpen] = useState(false);
+  const [healthOpen, setHealthOpen] = useState(false);
 
   // Calculate metrics
   const activeAnimals = animals.filter(a => a.status === 'ativo').length;
@@ -114,7 +117,7 @@ export default function Dashboard() {
               <CardTitle className="font-heading text-lg text-primary">Ações Rápidas</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-2">
-              <Dialog>
+              <Dialog open={weightOpen} onOpenChange={setWeightOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group w-full">
                     Registrar Pesagem
@@ -124,12 +127,15 @@ export default function Dashboard() {
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Registrar Pesagem</DialogTitle>
+                    <DialogDescription>
+                      Atualize o peso de um animal do rebanho.
+                    </DialogDescription>
                   </DialogHeader>
-                  <WeightForm />
+                  <WeightForm onSuccess={() => setWeightOpen(false)} />
                 </DialogContent>
               </Dialog>
 
-              <Dialog>
+              <Dialog open={healthOpen} onOpenChange={setHealthOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group w-full">
                     Nova Vacina
@@ -139,8 +145,11 @@ export default function Dashboard() {
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Nova Vacina / Tratamento</DialogTitle>
+                    <DialogDescription>
+                      Registre uma nova aplicação sanitária.
+                    </DialogDescription>
                   </DialogHeader>
-                  <HealthForm />
+                  <HealthForm onSuccess={() => setHealthOpen(false)} />
                 </DialogContent>
               </Dialog>
 

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Weight, Calendar, Syringe, FileText, Edit2, Plus } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { WeightForm } from "@/components/forms/weight-form";
 import { HealthForm } from "@/components/forms/health-form";
 import { AnimalForm } from "@/components/forms/animal-form";
@@ -19,6 +19,10 @@ export default function AnimalDetailsPage() {
   const [match, params] = useRoute("/animals/:id");
   const [, setLocation] = useLocation();
   const { animals, weightRecords, healthRecords } = useStore();
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [weightOpen, setWeightOpen] = useState(false);
+  const [healthOpen, setHealthOpen] = useState(false);
 
   if (!match || !params) return null;
 
@@ -78,7 +82,7 @@ export default function AnimalDetailsPage() {
             <p className="text-muted-foreground font-mono text-lg">{animal.earring_number}</p>
           </div>
           <div className="ml-auto">
-            <Dialog>
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
                   <Edit2 className="w-4 h-4 mr-2" />
@@ -88,8 +92,11 @@ export default function AnimalDetailsPage() {
               <DialogContent className="sm:max-w-[600px]">
                 <DialogHeader>
                   <DialogTitle>Editar Animal</DialogTitle>
+                  <DialogDescription>
+                    Atualize as informações do animal.
+                  </DialogDescription>
                 </DialogHeader>
-                <AnimalForm animal={animal} />
+                <AnimalForm animal={animal} onSuccess={() => setEditOpen(false)} />
               </DialogContent>
             </Dialog>
           </div>
@@ -156,7 +163,7 @@ export default function AnimalDetailsPage() {
                 <Card className="border-border/50 bg-card">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="text-lg font-heading">Evolução de Peso</CardTitle>
-                    <Dialog>
+                    <Dialog open={weightOpen} onOpenChange={setWeightOpen}>
                       <DialogTrigger asChild>
                         <Button size="sm" variant="secondary">
                           <Plus className="w-4 h-4 mr-2" />
@@ -166,8 +173,11 @@ export default function AnimalDetailsPage() {
                       <DialogContent>
                         <DialogHeader>
                           <DialogTitle>Registrar Pesagem</DialogTitle>
+                          <DialogDescription>
+                             Adicione um novo registro de peso para este animal.
+                          </DialogDescription>
                         </DialogHeader>
-                        <WeightForm preselectedAnimalId={animal.id} />
+                        <WeightForm preselectedAnimalId={animal.id} onSuccess={() => setWeightOpen(false)} />
                       </DialogContent>
                     </Dialog>
                   </CardHeader>
@@ -245,7 +255,7 @@ export default function AnimalDetailsPage() {
               <TabsContent value="health" className="space-y-4 mt-4">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-heading font-bold">Vacinas e Tratamentos</h3>
-                  <Dialog>
+                  <Dialog open={healthOpen} onOpenChange={setHealthOpen}>
                     <DialogTrigger asChild>
                       <Button size="sm" variant="secondary">
                         <Plus className="w-4 h-4 mr-2" />
@@ -255,8 +265,11 @@ export default function AnimalDetailsPage() {
                     <DialogContent>
                       <DialogHeader>
                         <DialogTitle>Novo Registro de Saúde</DialogTitle>
+                        <DialogDescription>
+                          Adicione um histórico de vacina ou tratamento.
+                        </DialogDescription>
                       </DialogHeader>
-                      <HealthForm preselectedAnimalId={animal.id} />
+                      <HealthForm preselectedAnimalId={animal.id} onSuccess={() => setHealthOpen(false)} />
                     </DialogContent>
                   </Dialog>
                 </div>

@@ -8,6 +8,7 @@ import Dashboard from "@/pages/dashboard";
 import HealthPage from "@/pages/health";
 import AnimalDetailsPage from "@/pages/animal-details";
 import AnimalsPage from "@/pages/animals";
+import SettingsPage from "@/pages/settings";
 import { useStore } from "@/lib/store";
 
 function PrivateRoute({ component: Component, ...rest }: any) {
@@ -38,6 +39,10 @@ function Router() {
 
       <Route path="/health">
          {isAuthenticated ? <HealthPage /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/settings">
+         {isAuthenticated ? <SettingsPage /> : <Redirect to="/login" />}
       </Route>
 
       {/* Fallback to 404 */}

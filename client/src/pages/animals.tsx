@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Search, Filter, Plus } from "lucide-react";
 import { useState } from "react";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AnimalForm } from "@/components/forms/animal-form";
 
 export default function AnimalsPage() {
   const animals = useStore(state => state.animals);
   const [search, setSearch] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const filteredAnimals = animals.filter(animal => 
     animal.earring_number.toLowerCase().includes(search.toLowerCase()) ||
@@ -27,7 +28,7 @@ export default function AnimalsPage() {
             <h2 className="text-3xl font-heading font-bold tracking-tight mb-2">Animais</h2>
             <p className="text-muted-foreground">Gerencie seu rebanho.</p>
           </div>
-          <Dialog>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="shadow-lg shadow-primary/20 font-heading font-semibold">
                 <Plus className="w-4 h-4 mr-2" />
@@ -37,8 +38,11 @@ export default function AnimalsPage() {
             <DialogContent className="sm:max-w-[600px]">
               <DialogHeader>
                 <DialogTitle>Cadastrar Animal</DialogTitle>
+                <DialogDescription>
+                  Preencha os dados abaixo para adicionar um novo animal ao rebanho.
+                </DialogDescription>
               </DialogHeader>
-              <AnimalForm />
+              <AnimalForm onSuccess={() => setIsDialogOpen(false)} />
             </DialogContent>
           </Dialog>
         </div>
