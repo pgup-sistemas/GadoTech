@@ -16,6 +16,7 @@ interface AppState {
   addHealthRecord: (record: Omit<HealthRecord, 'id' | 'created_at'>) => void;
   updateHealthRecord: (id: string, data: Partial<HealthRecord>) => void;
   deleteHealthRecord: (id: string) => void;
+  markHealthRecordNotified: (id: string) => void;
   addWeightRecord: (record: Omit<WeightRecord, 'id' | 'created_at'>) => void;
 }
 
@@ -66,6 +67,12 @@ export const useStore = create<AppState>((set) => ({
 
   deleteHealthRecord: (id) => set((state) => ({
     healthRecords: state.healthRecords.filter((r) => r.id !== id)
+  })),
+
+  markHealthRecordNotified: (id) => set((state) => ({
+    healthRecords: state.healthRecords.map((r) => 
+      r.id === id ? { ...r, is_reminder_sent: true } : r
+    )
   })),
 
   addWeightRecord: (recordData) => set((state) => {

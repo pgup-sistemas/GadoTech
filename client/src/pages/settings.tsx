@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useStore } from "@/lib/store";
 import { User, Bell, Shield, Database, Moon, Sun, LogOut } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
@@ -14,6 +14,21 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(true); // Default to dark as per design
+  const [isSupported, setIsSupported] = useState(false);
+  const [isEnabled, setIsEnabled] = useState(false);
+
+  useEffect(() => {
+    if ("Notification" in window) {
+      setIsSupported(true);
+      Notification.requestPermission().then((permission) => {
+        if (permission === "granted") {
+          setIsEnabled(true);
+        } else {
+          setIsEnabled(false);
+        }
+      });
+    }
+  }, []);
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +41,33 @@ export default function SettingsPage() {
   const handleResetData = () => {
     if (confirm("Tem certeza? Isso apagará todos os dados locais (simulação).")) {
       window.location.reload();
+    }
+  };
+
+  const handleToggleNotifications = (checked: boolean) => {
+    if (checked) {
+      Notification.requestPermission().then((permission) => {
+        if (permission === "granted") {
+          setIsEnabled(true);
+          toast({
+            title: "Notificações habilitadas",
+            description: "Você receberá alertas de vacinas.",
+          });
+        } else {
+          setIsEnabled(false);
+          toast({
+            title: "Permissão negada",
+            description: "Não foi possível habilitar notificações.",
+            variant: "destructive",
+          });
+        }
+      });
+    } else {
+      setIsEnabled(false);
+      toast({
+        title: "Notificações desabilitadas",
+        description: "Você não receberá mais alertas de vacinas.",
+      });
     }
   };
 
@@ -79,9 +121,17 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label className="text-base">Notificações</Label>
-                  <p className="text-sm text-muted-foreground">Receber alertas sobre vacinas e pesagens.</p>
+                  <p className="text-sm text-muted-foreground">
+                    {isSupported
+                      ? "Receba notificações de doses vencendo (3 dias antes)"
+                      : "Notificações não suportadas neste navegador"}
+                  </p>
                 </div>
-                <Switch checked={notifications} onCheckedChange={setNotifications} />
+                <Switch
+                  checked={isEnabled}
+                  onCheckedChange={handleToggleNotifications}
+                  disabled={!isSupported}
+                />
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
@@ -117,7 +167,7 @@ export default function SettingsPage() {
                 </div>
                 <Button variant="destructive" size="sm" onClick={handleResetData}>Resetar</Button>
               </div>
-              
+
               <div className="flex items-center justify-between p-4 border border-destructive/20 rounded-lg bg-background/50">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2 text-destructive font-medium">
