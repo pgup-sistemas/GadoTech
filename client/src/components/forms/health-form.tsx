@@ -22,6 +22,8 @@ import {
 import { useStore } from "@/lib/store";
 import { useToast } from "@/hooks/use-toast";
 
+import { HealthRecord } from "@/lib/mock-data";
+
 const healthSchema = z.object({
   animal_id: z.string().min(1, "Animal é obrigatório"),
   type: z.enum(["vacina", "vermifugo", "tratamento"]),
@@ -35,31 +37,49 @@ type HealthFormValues = z.infer<typeof healthSchema>;
 
 interface HealthFormProps {
   preselectedAnimalId?: string;
+  initialData?: HealthRecord;
   onSuccess?: () => void;
 }
 
-export function HealthForm({ preselectedAnimalId, onSuccess }: HealthFormProps) {
-  const { addHealthRecord, animals } = useStore();
+export function HealthForm({ preselectedAnimalId, initialData, onSuccess }: HealthFormProps) {
+  const { addHealthRecord, updateHealthRecord, animals } = useStore();
   const { toast } = useToast();
 
   const form = useForm<HealthFormValues>({
     resolver: zodResolver(healthSchema),
-    defaultValues: {
-      animal_id: preselectedAnimalId || "",
-      type: "vacina",
-      product_name: "",
-      date_applied: new Date().toISOString().split("T")[0],
-      next_dose_date: "",
-      notes: "",
-    },
+    defaultValues: initialData 
+      ? {
+          animal_id: initialData.animal_id,
+          type: initialData.type,
+          product_name: initialData.product_name,
+          date_applied: initialData.date_applied,
+          next_dose_date: initialData.next_dose_date || "",
+          notes: initialData.notes || "",
+        }
+      : {
+          animal_id: preselectedAnimalId || "",
+          type: "vacina",
+          product_name: "",
+          date_applied: new Date().toISOString().split("T")[0],
+          next_dose_date: "",
+          notes: "",
+        },
   });
 
   const onSubmit = (data: HealthFormValues) => {
-    addHealthRecord(data);
-    toast({
-      title: "Registro de saúde salvo",
-      description: `Registro adicionado com sucesso.`,
-    });
+    if (initialData) {
+      updateHealthRecord(initialData.id, data);
+      toast({
+        title: "Registro atualizado",
+        description: "Informações de saúde atualizadas com sucesso.",
+      });
+    } else {
+      addHealthRecord(data);
+      toast({
+        title: "Registro de saúde salvo",
+        description: `Registro adicionado com sucesso.`,
+      });
+    }
     onSuccess?.();
   };
 
@@ -175,7 +195,7 @@ export function HealthForm({ preselectedAnimalId, onSuccess }: HealthFormProps) 
         />
 
         <Button type="submit" className="w-full font-heading font-bold">
-          Registrar
+          {initialData ? "Salvar Alterações" : "Registrar"}
         </Button>
       </form>
     </Form>

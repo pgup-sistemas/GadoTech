@@ -14,6 +14,8 @@ interface AppState {
   addAnimal: (animal: Omit<Animal, 'id' | 'created_at' | 'updated_at'>) => void;
   updateAnimal: (id: string, data: Partial<Animal>) => void;
   addHealthRecord: (record: Omit<HealthRecord, 'id' | 'created_at'>) => void;
+  updateHealthRecord: (id: string, data: Partial<HealthRecord>) => void;
+  deleteHealthRecord: (id: string) => void;
   addWeightRecord: (record: Omit<WeightRecord, 'id' | 'created_at'>) => void;
 }
 
@@ -55,6 +57,16 @@ export const useStore = create<AppState>((set) => ({
     };
     return { healthRecords: [newRecord, ...state.healthRecords] };
   }),
+
+  updateHealthRecord: (id, data) => set((state) => ({
+    healthRecords: state.healthRecords.map((r) => 
+      r.id === id ? { ...r, ...data } : r
+    )
+  })),
+
+  deleteHealthRecord: (id) => set((state) => ({
+    healthRecords: state.healthRecords.filter((r) => r.id !== id)
+  })),
 
   addWeightRecord: (recordData) => set((state) => {
     const newRecord: WeightRecord = {

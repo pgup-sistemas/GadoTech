@@ -9,12 +9,18 @@ import { Link } from "wouter";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { WeightForm } from "@/components/forms/weight-form";
 import { HealthForm } from "@/components/forms/health-form";
+import { StatusForm } from "@/components/forms/status-form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 
 export default function Dashboard() {
   const { animals, healthRecords } = useStore();
   const [weightOpen, setWeightOpen] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
+  const [saleOpen, setSaleOpen] = useState(false);
+  const [selectedAnimalId, setSelectedAnimalId] = useState<string>("");
+
+  const selectedAnimal = animals.find(a => a.id === selectedAnimalId);
 
   // Calculate metrics
   const activeAnimals = animals.filter(a => a.status === 'ativo').length;
@@ -153,10 +159,44 @@ export default function Dashboard() {
                 </DialogContent>
               </Dialog>
 
-              <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group">
-                Vender Animal
-                <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
-              </Button>
+              <Dialog open={saleOpen} onOpenChange={setSaleOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group w-full">
+                    Vender Animal
+                    <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Registrar Venda / Baixa</DialogTitle>
+                    <DialogDescription>
+                      Selecione o animal para alterar o status.
+                    </DialogDescription>
+                  </DialogHeader>
+                  
+                  {!selectedAnimalId ? (
+                    <div className="space-y-4">
+                       <Select onValueChange={setSelectedAnimalId}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione o animal" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {animals.filter(a => a.status === 'ativo').map((animal) => (
+                            <SelectItem key={animal.id} value={animal.id}>
+                              {animal.earring_number} {animal.name ? `- ${animal.name}` : ''}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : (
+                    selectedAnimal && <StatusForm animal={selectedAnimal} onSuccess={() => {
+                      setSaleOpen(false);
+                      setSelectedAnimalId("");
+                    }} />
+                  )}
+                </DialogContent>
+              </Dialog>
             </CardContent>
           </Card>
         </div>

@@ -5,19 +5,44 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Syringe, Filter, Plus, Search, Calendar, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Syringe, Filter, Plus, Search, Calendar, AlertCircle, CheckCircle2, MoreVertical, Edit, Trash2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { HealthRecord } from "@/lib/mock-data";
 import { useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { HealthForm } from "@/components/forms/health-form";
+import { Layout } from "@/components/layout";
+import { useStore } from "@/lib/store";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function HealthPage() {
-  const { healthRecords, animals } = useStore();
+  const { healthRecords, animals, deleteHealthRecord } = useStore();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<HealthRecord | null>(null);
+
+  const handleDelete = (id: string) => {
+    if (confirm("Tem certeza que deseja excluir este registro?")) {
+      deleteHealthRecord(id);
+    }
+  };
+
+  const handleEdit = (record: HealthRecord) => {
+    setEditingRecord(record);
+    setIsDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setIsDialogOpen(false);
+    setEditingRecord(null);
+  };
 
   const filteredRecords = healthRecords.filter(record => {
     const animal = animals.find(a => a.id === record.animal_id);
@@ -48,21 +73,24 @@ export default function HealthPage() {
             <h2 className="text-3xl font-heading font-bold tracking-tight mb-2">Saúde Animal</h2>
             <p className="text-muted-foreground">Histórico de vacinas, vermífugos e tratamentos.</p>
           </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <Dialog open={isDialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
             <DialogTrigger asChild>
-              <Button className="shadow-lg shadow-primary/20 font-heading font-semibold">
+              <Button className="shadow-lg shadow-primary/20 font-heading font-semibold" onClick={() => setIsDialogOpen(true)}>
                 <Plus className="w-4 h-4 mr-2" />
                 Novo Registro
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Novo Registro de Saúde</DialogTitle>
+                <DialogTitle>{editingRecord ? "Editar Registro" : "Novo Registro de Saúde"}</DialogTitle>
                 <DialogDescription>
-                  Adicione uma vacina, vermífugo ou tratamento.
+                  {editingRecord ? "Edite as informações do registro." : "Adicione uma vacina, vermífugo ou tratamento."}
                 </DialogDescription>
               </DialogHeader>
-              <HealthForm onSuccess={() => setIsDialogOpen(false)} />
+              <HealthForm 
+                initialData={editingRecord || undefined} 
+                onSuccess={handleCloseDialog} 
+              />
             </DialogContent>
           </Dialog>
         </div>
@@ -142,6 +170,22 @@ export default function HealthPage() {
                         </div>
                       </div>
                     )}
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleEdit(record)}>
+                          <Edit className="mr-2 h-4 w-4" /> Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => handleDelete(record.id)}>
+                          <Trash2 className="mr-2 h-4 w-4" /> Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </CardContent>
                 </Card>
               );
