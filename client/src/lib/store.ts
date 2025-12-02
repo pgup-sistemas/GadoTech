@@ -2,15 +2,17 @@ import { create } from 'zustand';
 import { Animal, HealthRecord, WeightRecord, mockAnimals, mockHealthRecords, mockWeightRecords } from './mock-data';
 
 interface AppState {
-  user: { id: string; name: string; email: string } | null;
+  user: { id: string; name: string; email: string; role: 'owner' | 'manager' | 'worker' } | null;
   animals: Animal[];
   healthRecords: HealthRecord[];
   weightRecords: WeightRecord[];
   isAuthenticated: boolean;
+  syncStatus: 'online' | 'offline' | 'syncing' | 'error';
   
   // Actions
-  login: (email: string) => void;
+  login: (email: string, role?: 'owner' | 'manager' | 'worker') => void;
   logout: () => void;
+  setSyncStatus: (status: 'online' | 'offline' | 'syncing' | 'error') => void;
   addAnimal: (animal: Omit<Animal, 'id' | 'created_at' | 'updated_at'>) => void;
   updateAnimal: (id: string, data: Partial<Animal>) => void;
   addHealthRecord: (record: Omit<HealthRecord, 'id' | 'created_at'>) => void;
@@ -26,13 +28,16 @@ export const useStore = create<AppState>((set) => ({
   healthRecords: mockHealthRecords,
   weightRecords: mockWeightRecords,
   isAuthenticated: false,
+  syncStatus: 'online',
 
-  login: (email) => set({ 
+  login: (email, role = 'owner') => set({ 
     isAuthenticated: true, 
-    user: { id: 'user-1', name: 'Fazendeiro João', email } 
+    user: { id: 'user-1', name: 'Fazendeiro João', email, role } 
   }),
   
   logout: () => set({ isAuthenticated: false, user: null }),
+
+  setSyncStatus: (status) => set({ syncStatus: status }),
 
   addAnimal: (animalData) => set((state) => {
     const newAnimal: Animal = {

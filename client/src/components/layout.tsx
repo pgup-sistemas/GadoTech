@@ -8,6 +8,7 @@ import { SyncIndicator } from "./ui/custom/sync-indicator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AnimalForm } from "@/components/forms/animal-form";
 import { useState } from "react";
+import { PWAInstallBanner } from "./ui/custom/pwa-install-banner";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -133,12 +134,10 @@ export function Layout({ children }: LayoutProps) {
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-          <div className="max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {children}
-          </div>
+        <main className="flex-1 overflow-auto p-8">
+          {children}
         </main>
-      </div>
+      <PWAInstallBanner />
     </div>
   );
 }
