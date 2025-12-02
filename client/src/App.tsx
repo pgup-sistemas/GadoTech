@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth";
 import Dashboard from "@/pages/dashboard";
+import HealthPage from "@/pages/health";
+import AnimalDetailsPage from "@/pages/animal-details";
 import AnimalsPage from "@/pages/animals";
 import { useStore } from "@/lib/store";
 
@@ -28,6 +30,14 @@ function Router() {
 
       <Route path="/animals">
          {isAuthenticated ? <AnimalsPage /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/animals/:id">
+         {isAuthenticated ? <AnimalDetailsPage /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/health">
+         {isAuthenticated ? <HealthPage /> : <Redirect to="/login" />}
       </Route>
 
       {/* Fallback to 404 */}

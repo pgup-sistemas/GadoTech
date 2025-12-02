@@ -6,6 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { WeightForm } from "@/components/forms/weight-form";
+import { HealthForm } from "@/components/forms/health-form";
+
 export default function Dashboard() {
   const { animals, healthRecords } = useStore();
 
@@ -110,14 +114,36 @@ export default function Dashboard() {
               <CardTitle className="font-heading text-lg text-primary">Ações Rápidas</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-2">
-              <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group">
-                Registrar Pesagem
-                <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
-              </Button>
-              <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group">
-                Nova Vacina
-                <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
-              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group w-full">
+                    Registrar Pesagem
+                    <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Registrar Pesagem</DialogTitle>
+                  </DialogHeader>
+                  <WeightForm />
+                </DialogContent>
+              </Dialog>
+
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group w-full">
+                    Nova Vacina
+                    <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Nova Vacina / Tratamento</DialogTitle>
+                  </DialogHeader>
+                  <HealthForm />
+                </DialogContent>
+              </Dialog>
+
               <Button variant="outline" className="justify-between h-12 border-primary/20 hover:bg-primary/10 hover:text-primary group">
                 Vender Animal
                 <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
