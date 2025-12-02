@@ -8,7 +8,7 @@ import { SyncIndicator } from "./ui/custom/sync-indicator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AnimalForm } from "@/components/forms/animal-form";
 import { useState } from "react";
-import { PWAInstallBanner } from "./ui/custom/pwa-install-banner";
+import { PWAInstallBanner } from "./pwa-install-banner";
 
 interface LayoutProps {
   children: React.ReactNode;
