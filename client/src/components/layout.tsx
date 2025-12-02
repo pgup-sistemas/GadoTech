@@ -2,9 +2,12 @@ import { Link, useLocation } from "wouter";
 import { LayoutDashboard, Beef, Syringe, Settings, LogOut, Menu, Plus, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useStore } from "@/lib/store";
 import { SyncIndicator } from "./ui/custom/sync-indicator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AnimalForm } from "@/components/forms/animal-form";
+import { useState } from "react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -14,6 +17,7 @@ export function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
   const logout = useStore(state => state.logout);
   const user = useStore(state => state.user);
+  const [isAnimalDialogOpen, setIsAnimalDialogOpen] = useState(false);
 
   const navItems = [
     { href: "/", icon: LayoutDashboard, label: "Painel" },
@@ -36,10 +40,23 @@ export function Layout({ children }: LayoutProps) {
       </div>
 
       <div className="px-4 py-2">
-        <Button className="w-full justify-start gap-2 font-heading font-semibold shadow-lg shadow-primary/20" size="lg">
-          <Plus className="w-5 h-5" />
-          Novo Animal
-        </Button>
+        <Dialog open={isAnimalDialogOpen} onOpenChange={setIsAnimalDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="w-full justify-start gap-2 font-heading font-semibold shadow-lg shadow-primary/20" size="lg">
+              <Plus className="w-5 h-5" />
+              Novo Animal
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Cadastrar Animal</DialogTitle>
+              <DialogDescription>
+                Preencha os dados abaixo para adicionar um novo animal ao rebanho.
+              </DialogDescription>
+            </DialogHeader>
+            <AnimalForm onSuccess={() => setIsAnimalDialogOpen(false)} />
+          </DialogContent>
+        </Dialog>
       </div>
 
       <nav className="flex-1 px-4 py-6 space-y-2">
