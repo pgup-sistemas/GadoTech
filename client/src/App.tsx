@@ -12,7 +12,7 @@ import AnimalsPage from "@/pages/animals";
 import SettingsPage from "@/pages/settings";
 import { useStore } from "@/lib/store";
 import { SyncIndicator } from "@/components/ui/custom/sync-indicator";
-import ErrorBoundary from "@/components/error-boundary";
+import { ErrorBoundary } from "@/components/error-boundary";
 
 function PrivateRoute({ component: Component, ...rest }: any) {
   const isAuthenticated = useStore(state => state.isAuthenticated);
