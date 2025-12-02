@@ -146,7 +146,9 @@ export function AnimalForm({ animal, onSuccess }: AnimalFormProps) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {/* Photo Upload Section */}
         <div className="space-y-2">
-          <FormLabel>Foto do Animal</FormLabel>
+          <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+            Foto do Animal
+          </label>
           <div className="flex flex-col gap-3">
             {photoPreview ? (
               <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border">
