@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Beef, Syringe, Settings, LogOut, Menu, Plus } from "lucide-react";
+import { LayoutDashboard, Beef, Syringe, Settings, LogOut, Menu, Plus, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useStore } from "@/lib/store";
@@ -19,6 +19,7 @@ export function Layout({ children }: LayoutProps) {
     { href: "/", icon: LayoutDashboard, label: "Painel" },
     { href: "/animals", icon: Beef, label: "Animais" },
     { href: "/health", icon: Syringe, label: "Saúde" },
+    { href: "/reports", icon: FileText, label: "Relatórios" },
     { href: "/settings", icon: Settings, label: "Ajustes" },
   ];
 
@@ -48,8 +49,8 @@ export function Layout({ children }: LayoutProps) {
             <Link key={item.href} href={item.href}>
               <div
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer group
-                  ${isActive 
-                    ? "bg-primary/10 text-primary font-medium" 
+                  ${isActive
+                    ? "bg-primary/10 text-primary font-medium"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
               >
@@ -63,7 +64,7 @@ export function Layout({ children }: LayoutProps) {
 
       <div className="p-4 border-t border-border/50 space-y-4">
         <SyncIndicator />
-        
+
         <div className="flex items-center gap-3 px-2 pt-2">
           <Avatar className="h-10 w-10 border border-border">
             <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.name}`} />
@@ -98,7 +99,10 @@ export function Layout({ children }: LayoutProps) {
             </div>
             <span className="font-heading font-bold text-lg">GadoTech</span>
           </div>
-          
+          <div className="ml-auto mr-4 hidden md:block">
+             <SyncIndicator />
+          </div>
+
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">

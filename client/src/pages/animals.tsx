@@ -3,8 +3,9 @@ import { AnimalCard } from "@/components/ui/custom/animal-card";
 import { useStore } from "@/lib/store";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Search, Filter, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AnimalForm } from "@/components/forms/animal-form";
@@ -13,6 +14,13 @@ export default function AnimalsPage() {
   const animals = useStore(state => state.animals);
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate initial load
+    const timer = setTimeout(() => setIsLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredAnimals = animals.filter(animal => 
     animal.earring_number.toLowerCase().includes(search.toLowerCase()) ||
@@ -65,20 +73,34 @@ export default function AnimalsPage() {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredAnimals.map(animal => (
-            <AnimalCard 
-              key={animal.id} 
-              animal={animal} 
-              onClick={() => window.location.href = `/animals/${animal.id}`}
-            />
-          ))}
-        </div>
-        
-        {filteredAnimals.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-muted-foreground text-lg">Nenhum animal encontrado.</p>
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div key={i} className="space-y-3">
+                <Skeleton className="h-48 w-full rounded-lg" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            ))}
           </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredAnimals.map(animal => (
+                <AnimalCard 
+                  key={animal.id} 
+                  animal={animal} 
+                  onClick={() => window.location.href = `/animals/${animal.id}`}
+                />
+              ))}
+            </div>
+            
+            {filteredAnimals.length === 0 && (
+              <div className="text-center py-20">
+                <p className="text-muted-foreground text-lg">Nenhum animal encontrado.</p>
+              </div>
+            )}
+          </>
         )}
       </div>
     </Layout>
